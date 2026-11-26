@@ -5,6 +5,16 @@
     state: present
     disable_gpg_check: true
 
+# Oracle Linux leaves the dnf variable releasever_minor empty (dnf ignores /etc/dnf/vars for it),
+# so PGDG URLs rhel-$releasever_major.$releasever_minor-$basearch become rhel-9.-x86_64 (404).
+# Use the major-only path rhel-$releasever_major-$basearch, which PGDG also publishes.
+- name: Use major-version PGDG repository paths on Oracle Linux
+  ansible.builtin.replace:
+    path: /etc/yum.repos.d/pgdg-redhat-all.repo
+    regexp: '\$releasever_major\.\$releasever_minor'
+    replace: '$releasever_major'
+  when: ansible_distribution == "OracleLinux"
+
 - name: Install packages required for CentOS 8
   package:
     name: "{{ item }}"
